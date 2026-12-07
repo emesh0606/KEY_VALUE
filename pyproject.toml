@@ -1,0 +1,9 @@
+[project]
+name = "kvstore"
+version = "0.1.0"
+description = "Simple SQLite-based key-value store"
+requires-python = ">=3.8"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
