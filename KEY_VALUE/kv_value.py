@@ -1,11 +1,12 @@
 import sqlite3
 from typing import Union
 
+
 class KVStore:
     """SQLite3にkey-value方式でデータを記録するラッパー"""
     GET = "SELECT value FROM kv WHERE key = ?"
     SET = "INSERT OR REPLACE INTO kv VALUES (?, ?)"
-    
+
     def __init__(self, path: str):
         self.conn = sqlite3.connect(path)
         self.conn.execute("PRAGMA journal_mode=WAL")
@@ -36,19 +37,19 @@ class KVStore:
         self.conn.execute(self.SET, (key, value))
         self.conn.commit()
 
-    def get_all_query(self, is_dict =False) -> list | dict:
+    def get_all_query(self, is_dict=False) -> list | dict:
         '''
         すべての値を取得する
 
         Args:
-            is_dict : Trueならリスト（タプルの配列）で返す、Falseなら辞書で返す
+            is_dict : Trueならリストで返す、Falseならvalueのみを返す
         '''
         data = {}
         rows = self.conn.execute(
             "SELECT key, value FROM kv").fetchall()
 
         if is_dict:
-            return rows
+            return [{"key": k, "value": v} for k, v in rows]
 
         for key, value in rows:
             data[str(key)] = value
@@ -88,12 +89,12 @@ class KVStore:
         """DB接続を閉じる"""
         self.conn.close()
 
+
 # 使用例
 if __name__ == "__main__":
     path = "database.db"
     db = KVStore(path)
     array = {"age": 23, "gender": "woman"}
-
 
     db["momoko"] = 4522
     res = db.get("momoko")
