@@ -2,6 +2,7 @@ import sqlite3
 from typing import Union
 
 class KVStore:
+    """SQLite3にkey-value方式でデータを記録するラッパー"""
     GET = "SELECT value FROM kv WHERE key = ?"
     SET = "INSERT OR REPLACE INTO kv VALUES (?, ?)"
     
@@ -89,22 +90,15 @@ class KVStore:
 
 # 使用例
 if __name__ == "__main__":
-    path = "album_database.db"
+    path = "database.db"
     db = KVStore(path)
     array = {"age": 23, "gender": "woman"}
-    #db.set('momoka', "2003/12/06 born from saitama")
-    #res = db.get_by_suffix('僕が見たかった青空')
 
-    db["momoka"] = 4522
-    res = db.get("momoka")
+
+    db["momoko"] = 4522
+    res = db.get("momoko")
 
     print(res)
-
-    # res = db.get("momoka")
-    # print(res)
-    # db.set('momoka', "blood type A")
-    # res = db.get("momoka")
-    # print(res)
 
     res = db.get_all_query()
     print(res)
