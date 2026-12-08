@@ -42,7 +42,8 @@ class KVStore:
         すべての値を取得する
 
         Args:
-            is_dict : Trueならリストで返す、Falseならvalueのみを返す
+            is_dict : Trueならkey-valueをlist[dict]で返す、
+            Falseならkeyを配列形式で返す
         '''
         data = {}
         rows = self.conn.execute(
