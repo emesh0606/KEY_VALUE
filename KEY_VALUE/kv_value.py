@@ -110,6 +110,9 @@ if __name__ == "__main__":
     db["momoko"] = 4522
     res = db.get("momoko")
 
+    print(db.exists("momoko"))
+    print(db.exists("taro"))
+
     print(res)
 
     res = db.get_all_query()

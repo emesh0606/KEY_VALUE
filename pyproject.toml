@@ -1,6 +1,6 @@
 [project]
 name = "KEY_VALUE"
-version = "0.1.2"
+version = "0.2.0"
 description = "Simple SQLite-based key-value store"
 license = "MIT"
 requires-python = ">=3.8"
