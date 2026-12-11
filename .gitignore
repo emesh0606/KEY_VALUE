@@ -1,0 +1,3 @@
+*.db
+*.db-wal
+KEY_VALUE/database.db-shm

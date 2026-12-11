@@ -1,7 +1,5 @@
 import sqlite3
-from datetime import datetime, timezone
 from typing import Union
-from pathlib import Path
 
 
 class KVStore:
@@ -9,38 +7,16 @@ class KVStore:
     GET = "SELECT value FROM kv WHERE key = ?"
     SET = "INSERT OR REPLACE INTO kv VALUES (?, ?)"
 
-    def __init__(self, path: str, dackup_mode : bool = False):
-        if not dackup_mode:
-            pass 
-        
-        self.conn = self._make_table(path)
-
-        #データベータに書き込まれたファイルのリストDB
-        self.list_db_path = Path(__file__).resolve().parent / "database_write_list.db"
-        self._set_database_write_list(self.list_db_path)
-
-        
-    def _make_table(self, path: str):
-        conn = sqlite3.connect(path)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=NORMAL")
-        conn.execute("""
+    def __init__(self, path: str):
+        self.conn = sqlite3.connect(path)
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA synchronous=NORMAL")
+        self.conn.execute("""
             CREATE TABLE IF NOT EXISTS kv (
                 key TEXT PRIMARY KEY,
                 value BLOB
             ) WITHOUT ROWID
         """)
-
-        return conn
-
-    def set_database_write_list(self, list_db_path:str):
-        '''データベースリストを追加'''
-        utc = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-        conn_db = self._make_table(list_db_path)
-        conn_db.execute(self.SET, (path, utc))
-        conn_db.commit()
-        conn_db.close()
-
 
     def __del__(self):
         try:
@@ -88,9 +64,19 @@ class KVStore:
         row = self.conn.execute(self.GET, (key,)).fetchone()
         return row[0] if row else None
 
-    def get_by_suffix(self, suffix: str) -> dict[str, bytes]:
+    def exists(self, key: str) -> bool:
         '''
-        keyが指定した文字列で終わるものを取得する
+        keyが完全一致で登録されているかを返す
+        '''
+        # 値がNoneのキーも「あり」とするため、値ではなく行の有無で判定する
+        row = self.conn.execute(
+            "SELECT 1 FROM kv WHERE key = ?", (key,)).fetchone()
+        return row is not None
+
+    def get_by_suffix(self, suffix: str) -> str | None:
+        '''
+        keyが指定した文字列で終わるものを取得する。
+        1つしか習得できないのは仕様である。
         '''
         s = suffix.replace("\\", "\\\\").replace(
             "%", "\\%").replace("_", "\\_")
