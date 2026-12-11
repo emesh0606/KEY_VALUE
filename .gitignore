@@ -1,3 +1,6 @@
 *.db
 *.db-wal
 KEY_VALUE/database.db-shm
+.venv/
+KEY_VALUE/__pycache__/
+tests/__pycache__/test_kv_value.cpython-312-pytest-9.2.0.pyc
