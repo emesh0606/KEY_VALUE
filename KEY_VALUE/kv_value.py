@@ -1,5 +1,7 @@
 import sqlite3
 from typing import Union
+from datetime import datetime, timezone
+import time
 
 
 class KVStore:
@@ -37,6 +39,15 @@ class KVStore:
         self.conn.execute(self.SET, (key, value))
         self.conn.commit()
 
+    def set_now(self, key: str):
+        '''
+        DBを挿入（値が更新された場合には更新）する。
+        valueに今の時間（Unixタイムスタンプ・秒）を自動挿入する。
+        '''
+        now_ts = int(time.time())
+        self.set(key, now_ts)
+        return now_ts
+
     def get_all_query(self, is_dict=False) -> list | dict:
         '''
         すべての値を取得する
@@ -73,10 +84,21 @@ class KVStore:
             "SELECT 1 FROM kv WHERE key = ?", (key,)).fetchone()
         return row is not None
 
+    def get_by_all_suffix(self, suffix: str):
+        s = suffix.replace("\\", "\\\\").replace(
+            "%", "\\%").replace("_", "\\_")
+        pattern = f"%{s}"
+        rows = self.conn.execute(
+            "SELECT key, value FROM kv WHERE key LIKE ? ESCAPE '\\'",
+            (pattern,)
+        ).fetchone()
+
+        return rows
+
     def get_by_suffix(self, suffix: str) -> str | None:
         '''
         keyが指定した文字列で終わるものを取得する。
-        1つしか習得できないのは仕様である。
+        ランダムで選ばれた1つしか取得できないのは仕様である。
         '''
         s = suffix.replace("\\", "\\\\").replace(
             "%", "\\%").replace("_", "\\_")

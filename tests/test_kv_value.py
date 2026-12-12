@@ -41,6 +41,12 @@ class TestSetAndGet:
 
         assert db.get("momoko") == 4522
 
+    def test_now_time(self, db: KVStore) -> None:
+        """現時刻になってるか？"""
+
+        now_ts = db.set_now('ayaka')
+        assert db.get("ayaka") == now_ts
+
     def test_overwrite(self, db: KVStore) -> None:
         """同じキーへの保存は、追加ではなく上書きになる。"""
         db.set("key", "old")
